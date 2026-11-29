@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 뮤직 & 유튜브 올인원 스튜디오 (배포용 완성본)</title>
+  <!-- 브라우저 탭 및 스마트폰 홈 화면용 앱 아이콘 (SVG 내장) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fcd34d'/%3E%3Cstop offset='100%25' stop-color='%23d97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)' stroke='url(%23gold)' stroke-width='16'/%3E%3Ccircle cx='256' cy='272' r='132' fill='%23090d16' stroke='url(%23gold)' stroke-width='10'/%3E%3Ccircle cx='256' cy='272' r='36' fill='url(%23gold)'/%3E%3Ccircle cx='256' cy='272' r='12' fill='%23090d16'/%3E%3Cpath d='M130 230 V135 L215 115 V210' fill='none' stroke='url(%23gold)' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='116' cy='232' r='22' fill='url(%23gold)'/%3E%3Ccircle cx='201' cy='212' r='22' fill='url(%23gold)'/%3E%3Crect x='240' y='96' width='32' height='56' rx='16' fill='url(%23gold)'/%3E%3Ccircle cx='356' cy='168' r='54' fill='%230f172a' stroke='url(%23gold)' stroke-width='10'/%3E%3Cellipse cx='356' cy='168' rx='24' ry='54' fill='none' stroke='url(%23gold)' stroke-width='6'/%3E%3Cline x1='302' y1='168' x2='410' y2='168' stroke='url(%23gold)' stroke-width='6'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ccircle cx='256' cy='272' r='132' fill='%23090d16' stroke='%23f59e0b' stroke-width='12'/%3E%3Ccircle cx='256' cy='272' r='36' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 한국어 + 미얀마어 + 태국어 + 힌디어 + 다국어 완벽 지원 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Noto+Sans+Thai:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Plus Jakarta Sans"', '"Noto Sans Myanmar"', '"Noto Sans Thai"', '"Noto Sans Devanagari"', 'sans-serif'],
+            myanmar: ['"Noto Sans Myanmar"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: 'Noto Sans KR', 'Plus Jakarta Sans', 'Noto Sans Myanmar', 'Noto Sans Thai', 'Noto Sans Devanagari', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #263354; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4f82; }
+    .glass-panel {
+      background: rgba(15, 22, 38, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 73, 117, 0.45);
+    }
+    .loader-spin {
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #f59e0b;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- 하단 플로팅 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900 border border-amber-500/60 text-amber-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+      <span id="toast-icon" class="text-amber-400 text-base">✔</span>
+      <span id="toast-msg">완료되었습니다.</span>
+    </div>
+  </div>
+
+  <!-- 1분 무료 API 키 발급 안내 모달 -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 relative">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">🔑</span>
+          <h3 class="text-lg font-bold text-white">무료 Gemini API 키 발급 안내 (1분 컷)</h3>
+        </div>
+        <button onclick="toggleGuideModal(false)" class="text-slate-400 hover:text-white text-xl leading-none px-2 py-1 cursor-pointer">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-xs">
+          <strong>안심 안내:</strong> Google AI Studio의 무료 등급(Free Tier)은 <strong>신용카드 등록 없이 100% 무료</strong>로 이용할 수 있습니다. 입력하신 키는 외부 서버로 전송되지 않고 <strong>오직 본인의 브라우저(localStorage)에만 안전하게 저장</strong>됩니다.
+        </div>
+
+        <ol class="space-y-2.5 list-decimal list-inside text-slate-200">
+          <li>
+            구글 공식 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-amber-400 underline hover:text-amber-300 font-semibold">Google AI Studio (aistudio.google.com)</a>에 구글 계정으로 로그인합니다.
+          </li>
+          <li>
+            화면 좌측 또는 상단의 <strong class="text-white">[Get API key]</strong> → <strong class="text-white">[Create API key]</strong> 버튼을 클릭합니다. (결제/Billing 설정은 누르지 않으셔도 됩니다.)
+          </li>
+          <li>
+            생성된 <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300 text-xs">AIzaSy...</code> 형태의 키를 복사합니다.
+          </li>
+          <li>
+            이 페이지 상단의 <strong>API 키 입력칸</strong>에 붙여 넣고 <strong>[저장]</strong>을 누르면 즉시 무제한 나만의 곡을 생성할 수 있습니다.
+          </li>
+        </ol>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition">
+          구글 AI Studio 바로 열기 ↗
+        </a>
+        <button onclick="toggleGuideModal(false)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상단 헤더 & BYOK 보안 키 바 -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
+      <!-- 브랜드 타이틀 -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl overflow-hidden shadow-lg shadow-amber-500/25 shrink-0 border border-amber-400/50 bg-slate-900">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-full h-full block">
+              <defs>
+                <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0b132b"/>
+                  <stop offset="100%" stop-color="#1c2541"/>
+                </linearGradient>
+                <linearGradient id="logoGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fde68a"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="rimGlow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#fbbf24"/>
+                </linearGradient>
+              </defs>
+              <rect x="8" y="8" width="496" height="496" rx="108" fill="url(#logoBg)" stroke="url(#rimGlow)" stroke-width="16"/>
+              <!-- 하단 외곽 오디오 파형 링 -->
+              <path d="M126 290 A135 135 0 0 0 386 290" fill="none" stroke="url(#logoGold)" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
+              <path d="M104 300 A158 158 0 0 0 408 300" fill="none" stroke="url(#logoGold)" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+              <!-- 중앙 LP 레코드 -->
+              <circle cx="256" cy="276" r="112" fill="#090d16" stroke="url(#logoGold)" stroke-width="10"/>
+              <circle cx="256" cy="276" r="88" fill="none" stroke="#1e293b" stroke-width="4"/>
+              <circle cx="256" cy="276" r="68" fill="none" stroke="#1e293b" stroke-width="4"/>
+              <circle cx="256" cy="276" r="34" fill="url(#logoGold)"/>
+              <circle cx="256" cy="276" r="11" fill="#090d16"/>
+              <!-- 하단 이퀄라이저 페이더 3개 -->
+              <line x1="212" y1="322" x2="212" y2="376" stroke="url(#logoGold)" stroke-width="8" stroke-linecap="round"/>
+              <rect x="198" y="340" width="28" height="12" rx="6" fill="url(#logoGold)"/>
+              <line x1="256" y1="326" x2="256" y2="382" stroke="url(#logoGold)" stroke-width="8" stroke-linecap="round"/>
+              <rect x="242" y="352" width="28" height="12" rx="6" fill="url(#logoGold)"/>
+              <line x1="300" y1="322" x2="300" y2="376" stroke="url(#logoGold)" stroke-width="8" stroke-linecap="round"/>
+              <rect x="286" y="336" width="28" height="12" rx="6" fill="url(#logoGold)"/>
+              <!-- 상단 중앙 마이크 -->
+              <rect x="242" y="114" width="28" height="44" rx="14" fill="url(#logoGold)"/>
+              <rect x="247" y="162" width="18" height="24" rx="4" fill="url(#logoGold)"/>
+              <!-- 좌측 황금 음표 -->
+              <path d="M142 222 V132 L216 114 V204" fill="none" stroke="url(#logoGold)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="126" cy="224" rx="24" ry="18" transform="rotate(-18 126 224)" fill="url(#logoGold)"/>
+              <ellipse cx="200" cy="206" rx="24" ry="18" transform="rotate(-18 200 206)" fill="url(#logoGold)"/>
+              <!-- 우측 지구본 말풍선 -->
+              <path d="M356 106 A64 64 0 1 1 304 208 L284 224 L294 196 A64 64 0 0 1 356 106 Z" fill="#0b132b" stroke="url(#logoGold)" stroke-width="10" stroke-linejoin="round"/>
+              <circle cx="356" cy="170" r="46" fill="none" stroke="url(#logoGold)" stroke-width="5"/>
+              <ellipse cx="356" cy="170" rx="22" ry="46" fill="none" stroke="url(#logoGold)" stroke-width="5"/>
+              <line x1="310" y1="170" x2="402" y2="170" stroke="url(#logoGold)" stroke-width="5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+                AI 뮤직 & 유튜브 올인원 스튜디오
+              </h1>
+              <span id="statusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                샘플 체험 모드
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">가사 · 한글 발음 · Suno/플로우뮤직 프롬프트 · 무괄호 유튜브 설명 · 8개국 16:9 자막 캔버스</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BYOK API 키 컨트롤 & 무료 발급 가이드 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="toggleGuideModal(true)"
+          class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span>🔑</span>
+          <span>무료 API 키 발급 안내 (1분 컷)</span>
+        </button>
+
+        <div class="flex items-center bg-slate-900/95 border border-slate-700 rounded-xl px-2.5 py-1">
+          <input
+            type="password"
+            id="apiKeyInput"
+            placeholder="본인 Gemini API 키 입력 (AIza...)"
+            class="bg-transparent text-slate-200 text-xs w-44 sm:w-52 py-1 focus:outline-none"
+          />
+          <button
+            type="button"
+            onclick="toggleKeyVisibility()"
+            id="toggleEyeBtn"
+            title="키 보기/숨기기"
+            class="text-slate-400 hover:text-slate-200 px-1.5 text-xs cursor-pointer"
+          >
+            👁️
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onclick="saveApiKey()"
+          class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer"
+        >
+          저장
+        </button>
+        <button
+          type="button"
+          onclick="clearApiKey()"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold px-2.5 py-2 rounded-xl transition cursor-pointer"
+        >
+          삭제
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 작업 공간 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- STEP 1: 곡 기획 · 12종 장르 · BPM · 보컬 설정 -->
+    <section class="glass-panel rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-800">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">STEP 1 · 곡 기획 및 사운드 디자인</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">주제 입력 & 12종 장르 · BPM · 보컬 맞춤 설정</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 목표 곡 길이 선택 (타임라인 자동 계산용) -->
+          <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-1.5">
+            <label for="durationSelect" class="text-xs text-slate-400">목표 곡 길이:</label>
+            <select
+              id="durationSelect"
+              onchange="recalculateTimelines()"
+              class="bg-transparent text-xs font-bold text-amber-300 focus:outline-none cursor-pointer"
+            >
+              <option value="180" class="bg-slate-900">03:00 (3분)</option>
+              <option value="210" class="bg-slate-900">03:30 (3분 30초)</option>
+              <option value="240" class="bg-slate-900">04:00 (4분)</option>
+              <option value="260" selected class="bg-slate-900">04:20 (4분 20초)</option>
+              <option value="300" class="bg-slate-900">05:00 (5분)</option>
+            </select>
+          </div>
+
+          <!-- 무키 샘플 체험 버튼 -->
+          <button
+            type="button"
+            onclick="runInstantDemo()"
+            class="bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer"
+          >
+            🎬 샘플 곡으로 즉시 체험하기
+          </button>
+        </div>
+      </div>
+
+      <!-- 12종 확장 음악 스타일 프리셋 & 인터랙티브 BPM / 보컬 컨트롤러 -->
+      <div class="mb-5 space-y-4">
+        <!-- [신설] 작사 국가 / 메인 언어 선택 바 -->
+        <div class="bg-slate-900/95 border border-amber-500/40 rounded-2xl p-4 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <label class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              <span>🌍 작사 국가 / 메인 가사 언어 선택 (8개국)</span>
+              <span class="text-[11px] font-normal text-slate-400">선택한 국가의 언어와 감성으로 완곡 가사 및 음악 프롬프트가 생성됩니다</span>
+            </label>
+            <span id="activeSongLangBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/40 self-start sm:self-auto">
+              작사 언어: 🇲🇲 미얀마어 (MY)
+            </span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2" id="songLangButtons">
+            <button type="button" data-slang="ko" onclick="selectSongLanguage('ko')" class="song-lang-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+              🇰🇷 한국어
+            </button>
+            <button type="button" data-slang="my" onclick="selectSongLanguage('my')" class="song-lang-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition cursor-pointer">
+              🇲🇲 미얀마어
+            </button>
+            <button type="button" data-slang="en" onclick="selectSongLanguage('en')" class="song-lang-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+              🇺🇸 영어
+            </button>
+            <button type="button" data-slang="es" onclick="selectSongLanguage('es')" class="song-lang-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+              🇪🇸 스페인어
+            </button>
+            <button type="button" data-slang="vi" onclick="selectSongLanguage('vi')" class="song-lang-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+              🇻🇳 베트남어
+            </button>
+            <button type="button" data-slang="hi" onclick="selectSongLanguage('hi')" class="song-lang-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+              🇮🇳 인도어
+            </button>
+            <button type="button" data-slang="id" onclick="selectSongLanguage('id')" class="song-lang-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+              🇮🇩 인도네시아
+            </button>
+            <button type="button" data-slang="th" onclick="selectSongLanguage('th')" class="song-lang-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+              🇹🇭 태국어
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <label class="text-xs font-semibold text-slate-200 flex items-center gap-2">
+            <span>🎵 음악 장르 및 스타일 프리셋 (12종)</span>
+            <span class="text-[11px] font-normal text-slate-400">카드를 클릭하면 권장 BPM과 깔끔한 Suno·플로우뮤직 프롬프트가 자동 세팅됩니다</span>
+          </label>
+          <!-- 카테고리 필터 버튼 -->
+          <div class="flex flex-wrap gap-1.5" id="genreCategoryTabs">
+            <button type="button" data-cat="all" onclick="filterGenreCategory('all')" class="cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition cursor-pointer">전체 (12)</button>
+            <button type="button" data-cat="ballad" onclick="filterGenreCategory('ballad')" class="cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">발라드 · OST</button>
+            <button type="button" data-cat="cafe" onclick="filterGenreCategory('cafe')" class="cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">카페 · 수면 · 로파이</button>
+            <button type="button" data-cat="upbeat" onclick="filterGenreCategory('upbeat')" class="cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">팝 · 드라이빙 · 댄스</button>
+          </div>
+        </div>
+
+        <!-- 12종 장르 그리드 -->
+        <div id="genreGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+          <!-- JS 동적 렌더링 -->
+        </div>
+
+        <!-- 실시간 BPM & 보컬/연주곡 통합 컨트롤 바 -->
+        <div class="bg-slate-900/95 border border-slate-700/90 rounded-2xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <!-- 좌측: BPM 슬라이더 + 숫자 입력 + 빠른 템포 칩 (7 cols) -->
+          <div class="lg:col-span-7 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-amber-300">⏱️ 템포 (BPM) 세부 조절</span>
+                <span class="text-[11px] text-slate-400">(50 ~ 180 BPM 실시간 반영)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input
+                  type="number"
+                  id="bpmNumberInput"
+                  min="50"
+                  max="180"
+                  value="72"
+                  oninput="updateBpm(this.value)"
+                  class="w-16 bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-1 text-center font-mono text-sm font-bold text-amber-300 focus:outline-none"
+                />
+                <span class="text-xs font-mono text-slate-400">BPM</span>
+              </div>
+            </div>
+
+            <input
+              type="range"
+              id="bpmSlider"
+              min="50"
+              max="180"
+              value="72"
+              oninput="updateBpm(this.value)"
+              class="w-full accent-amber-500 cursor-pointer h-2 bg-slate-800 rounded-lg"
+            />
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="text-[11px] text-slate-400 mr-1">빠른 템포:</span>
+              <button type="button" onclick="updateBpm(60)" class="bpm-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">느림 60</button>
+              <button type="button" onclick="updateBpm(72)" class="bpm-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition cursor-pointer">발라드 72</button>
+              <button type="button" onclick="updateBpm(95)" class="bpm-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">미디엄 95</button>
+              <button type="button" onclick="updateBpm(120)" class="bpm-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">경쾌함 120</button>
+              <button type="button" onclick="updateBpm(158)" class="bpm-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">댄스 158</button>
+            </div>
+          </div>
+
+          <!-- 우측: 보컬 / 연주곡 모드 토글 (5 cols) -->
+          <div class="lg:col-span-5 lg:border-l lg:border-slate-800 lg:pl-4 space-y-2">
+            <label class="block text-xs font-bold text-cyan-300">🎤 보컬 · 연주곡 구성 선택</label>
+            <div class="grid grid-cols-2 gap-2" id="vocalModeButtons">
+              <button type="button" data-vocal="male" onclick="selectVocalMode('male')" class="vocal-btn px-3 py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500 transition cursor-pointer text-left">
+                👨 남성 보컬 (Male)
+              </button>
+              <button type="button" data-vocal="female" onclick="selectVocalMode('female')" class="vocal-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700 hover:border-slate-500 transition cursor-pointer text-left">
+                👩 여성 보컬 (Female)
+              </button>
+              <button type="button" data-vocal="duet" onclick="selectVocalMode('duet')" class="vocal-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700 hover:border-slate-500 transition cursor-pointer text-left">
+                👫 남녀 듀엣 (Duet)
+              </button>
+              <button type="button" data-vocal="instrumental" onclick="selectVocalMode('instrumental')" class="vocal-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700 hover:border-slate-500 transition cursor-pointer text-left">
+                🎹 연주곡 전용 (No Vocals)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 입력창 & 영문 프롬프트 박스 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label for="topicInput" class="block text-xs font-medium text-slate-300 mb-1.5">곡 주제, 제목 또는 4줄 초안 가사 입력 (어떤 언어로 입력해도 선택한 국가 언어로 완곡 작사됩니다)</label>
+          <textarea
+            id="topicInput"
+            rows="4"
+            placeholder="예: 비 오는 밤 오래된 기차역에서 떠나간 연인을 기다리는 그리움"
+            class="w-full bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
+          >အေးမြတဲ့ ညနေခင်းမှာ
+ဟောင်းနွမ်းတဲ့ လမ်းကလေးအကြောင်း တွေးတယ်
+အိမ်ပြန်ချိန် ခေါင်းလောင်းသံလေးတွေ
+ရင်ထဲမှာ ပြန်ကြားနေဆဲပါ
+(서늘한 저녁 무렵 집으로 돌아가던 종소리와 어머니의 차 향기가 그리운 나의 작은 집)</textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="stylePromptInput" class="text-xs font-medium text-slate-300">Suno AI · 구글 플로우뮤직 영문 프롬프트</label>
+            <button
+              type="button"
+              onclick="copyTextById('stylePromptInput', '음악 스타일 프롬프트가 복사되었습니다!')"
+              class="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 cursor-pointer"
+            >
+              📋 프롬프트 복사
+            </button>
+          </div>
+          <textarea
+            id="stylePromptInput"
+            rows="4"
+            class="w-full bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-xs font-mono text-cyan-200 focus:outline-none focus:border-cyan-500 transition leading-relaxed"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- 실행 버튼 -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-800">
+        <span class="text-xs text-slate-400">
+          현재 곡명: <strong id="currentSongBadge" class="text-amber-300">ငါ့ရဲ့ အိမ်ကလေး - 나의 작은 집</strong>
+        </span>
+        <button
+          id="generateBtn"
+          type="button"
+          onclick="generateAllInOnePackage()"
+          class="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm px-6 py-3 rounded-xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span id="genIcon">✨</span>
+          <span id="genLabel">올인원 패키지 생성하기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 탭 네비게이션 -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3" role="tablist">
+      <button
+        type="button"
+        data-tab="tab-lyrics"
+        onclick="switchTab('tab-lyrics')"
+        class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shadow-md transition cursor-pointer"
+      >
+        1. 가사 · 한글 발음 · 번역표
+      </button>
+      <button
+        type="button"
+        data-tab="tab-youtube"
+        onclick="switchTab('tab-youtube')"
+        class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
+      >
+        2. 유튜브 업로드 패키지 (괄호 완전 제거)
+      </button>
+      <button
+        type="button"
+        data-tab="tab-canvas"
+        onclick="switchTab('tab-canvas')"
+        class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
+      >
+        3. 8개국 다국어 16:9 자막 이미지 스튜디오 (1920×1080)
+      </button>
+    </div>
+
+    <!-- TAB 1: 가사 · 한글 발음 · 번역표 -->
+    <section id="tab-lyrics" class="tab-panel glass-panel rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 id="lyricsTabHeading" class="text-base sm:text-lg font-bold text-white">완곡 미얀마어 가사 · 한국어 발음 · 번역표</h3>
+          <p class="text-xs text-slate-400">음원 생성 AI에 바로 붙여 넣을 수 있는 순수 원문 가사 복사 기능을 지원합니다.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="copyPureLyricsBtn"
+            type="button"
+            onclick="copyPureTargetLyrics()"
+            class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl shadow transition cursor-pointer"
+          >
+            🎵 순수 미얀마어 가사만 복사 (Suno/플로우뮤직용)
+          </button>
+          <button
+            type="button"
+            onclick="copyFullLyricTable()"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+          >
+            📄 발음·번역 전체 복사
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-900/95 text-xs text-slate-400 border-b border-slate-800">
+              <th class="py-3 px-4 w-32">구간 · 타임</th>
+              <th id="mainLyricColHeader" class="py-3 px-4">미얀마어 원문 가사</th>
+              <th class="py-3 px-4">한글 발음 (한국어 소리)</th>
+              <th class="py-3 px-4">한국어 뜻</th>
+              <th id="extraLangColHeader" class="py-3 px-4 hidden text-amber-300">선택 언어 번역</th>
+            </tr>
+          </thead>
+          <tbody id="lyricsTableBody" class="divide-y divide-slate-800/70 text-sm">
+            <!-- JS 동적 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: 유튜브 업로드 패키지 (괄호 완전 제거) -->
+    <section id="tab-youtube" class="tab-panel hidden glass-panel rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white">유튜브 업로드 패키지</h3>
+          <p class="text-xs text-emerald-400">✔ 제목과 설명란의 모든 괄호 기호가 자동으로 제거되어 깔끔하게 바로 복사할 수 있습니다.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick="copyTextById('ytTitleInput', '유튜브 영상 제목이 복사되었습니다!')"
+            class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+          >
+            📌 제목 복사
+          </button>
+          <button
+            type="button"
+            onclick="copyTextById('ytDescInput', '유튜브 전체 설명란이 복사되었습니다!')"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition cursor-pointer"
+          >
+            📋 전체 설명란 복사
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label for="ytTitleInput" class="block text-xs font-medium text-slate-400 mb-1.5">추천 영상 제목 (무괄호 포맷)</label>
+        <input
+          type="text"
+          id="ytTitleInput"
+          class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500"
+        />
+      </div>
+
+      <div>
+        <label for="ytDescInput" class="block text-xs font-medium text-slate-400 mb-1.5">유튜브 설명란 (한국어 + 미얀마어 소개 · 자동 계산 타임라인 · 구독 안내 · 해시태그)</label>
+        <textarea
+          id="ytDescInput"
+          rows="14"
+          class="w-full bg-slate-900/90 border border-slate-700 rounded-xl p-4 text-xs sm:text-sm text-slate-200 leading-relaxed focus:outline-none focus:border-emerald-500"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 3: 8개국 다국어 16:9 자막 이미지 스튜디오 (1920x1080 Canvas) -->
+    <section id="tab-canvas" class="tab-panel hidden glass-panel rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div class="mb-5 pb-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white">8개국 다국어 16:9 자막 이미지 스튜디오 (1920×1080)</h3>
+          <p class="text-xs text-slate-400">한국어를 포함한 8개국 언어 버튼을 선택하면 가사가 해당 언어로 자동 번역·전환되어 1920×1080 캔버스에 실시간 합성됩니다.</p>
+        </div>
+        <button
+          type="button"
+          onclick="downloadHeroCanvas()"
+          class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-amber-500/20 transition cursor-pointer"
+        >
+          ⬇️ 고화질 PNG 다운로드 (1920×1080)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 좌측 컨트롤 패널 (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- 1. 구간 선택 -->
+          <div>
+            <label for="sectionSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">1. 가사 구간 선택 (자동 불러오기)</label>
+            <select
+              id="sectionSelect"
+              onchange="onSectionChange()"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+            >
+              <!-- JS 동적 옵션 -->
+            </select>
+          </div>
+
+          <!-- 2. 8개국 자막 언어 선택 (한국어 맨 앞 배치) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-semibold text-slate-300">2. 국가별 자막 언어 선택 (8개국 자동 번역 지원)</label>
+              <span id="translatingStatus" class="hidden text-[11px] text-amber-300 font-semibold animate-pulse">🔄 AI 번역 중...</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="langButtonsContainer">
+              <button type="button" data-lang="ko" onclick="selectCanvasLang('ko')" class="canvas-lang-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+                🇰🇷 한국어 (KO)
+              </button>
+              <button type="button" data-lang="my" onclick="selectCanvasLang('my')" class="canvas-lang-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition cursor-pointer">
+                🇲🇲 미얀마어 (MY)
+              </button>
+              <button type="button" data-lang="en" onclick="selectCanvasLang('en')" class="canvas-lang-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+                🇺🇸 영어 (EN)
+              </button>
+              <button type="button" data-lang="es" onclick="selectCanvasLang('es')" class="canvas-lang-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+                🇪🇸 스페인어 (ES)
+              </button>
+              <button type="button" data-lang="vi" onclick="selectCanvasLang('vi')" class="canvas-lang-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+                🇻🇳 베트남어 (VI)
+              </button>
+              <button type="button" data-lang="hi" onclick="selectCanvasLang('hi')" class="canvas-lang-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+                🇮🇳 인도어 (HI)
+              </button>
+              <button type="button" data-lang="id" onclick="selectCanvasLang('id')" class="canvas-lang-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+                🇮🇩 인도네시아어 (ID)
+              </button>
+              <button type="button" data-lang="th" onclick="selectCanvasLang('th')" class="canvas-lang-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer col-span-2 sm:col-span-2">
+                🇹🇭 태국어 (TH)
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. 자막 텍스트 직접 미세 수정 -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="subtitleEditBox" class="text-xs font-semibold text-slate-300">3. 하단 자막 텍스트 (실시간 편집 가능)</label>
+              <label class="flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
+                <input type="checkbox" id="showSubToggle" checked onchange="renderHeroCanvas()" class="accent-amber-500 rounded cursor-pointer" />
+                <span>자막 표시</span>
+              </label>
+            </div>
+            <textarea
+              id="subtitleEditBox"
+              rows="4"
+              oninput="renderHeroCanvas()"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white leading-relaxed focus:outline-none focus:border-amber-500"
+            ></textarea>
+          </div>
+
+          <!-- 4. 글자 크기 슬라이더 -->
+          <div>
+            <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+              <label for="fontSizeSlider">4. 자막 글자 크기 조절</label>
+              <span id="fontSizeValue" class="font-mono text-amber-300 font-bold">48px</span>
+            </div>
+            <input
+              type="range"
+              id="fontSizeSlider"
+              min="32"
+              max="72"
+              value="48"
+              oninput="document.getElementById('fontSizeValue').textContent = this.value + 'px'; renderHeroCanvas();"
+              class="w-full accent-amber-500 cursor-pointer"
+            />
+          </div>
+
+          <!-- 5. 배경 이미지 선택 (내 사진 업로드 또는 시네마틱 기본 배경 3종) -->
+          <div class="pt-2 border-t border-slate-800 space-y-2.5">
+            <label class="block text-xs font-semibold text-slate-300">5. 16:9 배경 장면 선택</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onclick="selectBuiltinScene('rainy_village')"
+                class="scene-preset-btn p-2 rounded-xl border border-amber-500 bg-slate-900 text-[11px] font-medium text-amber-200 hover:bg-slate-800 transition cursor-pointer text-center"
+              >
+                🌧️ 비 오는 밤 마을
+              </button>
+              <button
+                type="button"
+                onclick="selectBuiltinScene('golden_river')"
+                class="scene-preset-btn p-2 rounded-xl border border-slate-700 bg-slate-900 text-[11px] font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer text-center"
+              >
+                🌅 황금빛 새벽 강변
+              </button>
+              <button
+                type="button"
+                onclick="selectBuiltinScene('lantern_veranda')"
+                class="scene-preset-btn p-2 rounded-xl border border-slate-700 bg-slate-900 text-[11px] font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer text-center"
+              >
+                🏮 따뜻한 등불 마루
+              </button>
+            </div>
+
+            <label class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 text-xs font-semibold py-2.5 px-4 rounded-xl transition cursor-pointer">
+              <span>📁 내 16:9 이미지 파일 불러오기 (JPG/PNG)</span>
+              <input type="file" accept="image/*" onchange="uploadCustomBg(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 우측 실시간 1920x1080 캔버스 미리보기 (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>실시간 16:9 출력 미리보기 (원본 해상도 1920×1080)</span>
+            <span id="canvasLangBadge" class="text-amber-300 font-semibold">현재 자막: 미얀마어 (MY)</span>
+          </div>
+          <div class="w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-700 shadow-2xl">
+            <canvas id="heroCanvas" width="1920" height="1080" class="w-full h-full object-contain block"></canvas>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            💡 <strong>제작 팁:</strong> 미얀마어·태국어·힌디어는 이미지 생성 AI에서 직접 그리면 글자가 깨질 수 있습니다. 이 스튜디오에서 배경 그림만 불러온 뒤 언어 버튼을 눌러 PNG로 저장하시면 방송국 수준의 선명한 자막 이미지를 국가별로 10초 만에 뽑으실 수 있습니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 (GitHub Pages 배포용) -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 mt-8 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+    <span>AI 뮤직 & 유튜브 올인원 스튜디오 · 무료 공개 배포 에디션 (GitHub Pages Ready)</span>
+    <span>BYOK 로컬 보안 아키텍처 · 사용자의 API 키는 서버에 저장되지 않습니다</span>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 상수 및 12종 장르 스타일 프리셋 + 보컬 모드 정의
+    // =========================================================================
+    const PRESETS = {
+      clean_ballad: {
+        num: 1,
+        cat: 'ballad',
+        badgeColor: 'amber',
+        name: '깔끔한 어쿠스틱 발라드',
+        bpm: 72,
+        defaultVocal: 'male',
+        desc: '중복 연주 배제, 그랜드 피아노 · 핑거피킹 기타 · 솔로 첼로 중심의 여백 있는 구성',
+        basePrompt: 'Clean and minimalist Myanmar style acoustic pop ballad, slow {BPM} BPM. Sparse, transparent arrangement with generous sonic space and no clutter. Delicate grand piano and crisp fingerpicked acoustic guitar opening, joined gently by a single warm solo cello. {VOCAL_DESC}, building to a heartfelt, soaring chorus while keeping the instrumentation pure, intimate, and uncluttered.'
+      },
+      mz_pop: {
+        num: 2,
+        cat: 'upbeat',
+        badgeColor: 'cyan',
+        name: '미얀마 MZ 밝은 어쿠스틱 팝',
+        bpm: 98,
+        defaultVocal: 'female',
+        desc: '경쾌한 우쿨렐레 스트러밍 · 따뜻한 어쿠스틱 기타 · 카혼 그루브의 설레는 팝',
+        basePrompt: 'Bright and cozy Myanmar indie acoustic pop, {BPM} BPM. Cheerful upbeat ukulele strumming, warm acoustic guitar melody, and light cajon percussion groove. {VOCAL_DESC}, sweet, natural, and youthful romantic vibe, warm sunny morning atmosphere, clean modern acoustic mix without overlapping clutter.'
+      },
+      orchestra_duet: {
+        num: 3,
+        cat: 'ballad',
+        badgeColor: 'purple',
+        name: '시네마틱 오케스트라 듀엣',
+        bpm: 70,
+        defaultVocal: 'duet',
+        desc: '웅장한 현악 앙상블 · 솔로 첼로, 나지막이 읊조리다 클라이맥스에 터지는 발라드',
+        basePrompt: 'Cinematic orchestral ballad, {BPM} BPM, deep nostalgic and bittersweet atmosphere. Sweeping string ensemble, resonant solo cello, and gentle acoustic guitar arpeggios. {VOCAL_DESC}, swelling into a dramatic, cathartic orchestral crescendo before fading out with quiet cello and piano.'
+      },
+      rainy_jazz: {
+        num: 4,
+        cat: 'cafe',
+        badgeColor: 'cyan',
+        name: '비 오는 날 감성 카페 재즈',
+        bpm: 82,
+        defaultVocal: 'instrumental',
+        desc: '따뜻한 로즈 일렉트릭 피아노 · 브러쉬 드럼 · 콘트라베이스 · 감미로운 색소폰',
+        basePrompt: 'Rainy day cozy cafe jazz, {BPM} BPM. Warm vintage Rhodes electric piano chords, soft brushed acoustic snare drums, walking upright double bass, and a mellow, soulful saxophone lead. {VOCAL_DESC}, intimate late-night lounge ambiance, clean and spacious analog studio recording.'
+      },
+      lofi_chill: {
+        num: 5,
+        cat: 'cafe',
+        badgeColor: 'emerald',
+        name: '몽환적인 로파이 칠 & 공부 BGM',
+        bpm: 78,
+        defaultVocal: 'instrumental',
+        desc: '은은한 바이닐 노이즈 · 부드러운 로즈 코드 · 잔잔한 힙합 비트 · 앰비언트 패드',
+        basePrompt: 'Dreamy Lo-Fi chillhop and study beats, {BPM} BPM. Warm subtle vinyl crackle, soft jazzy Rhodes electric piano chords, gentle muted boom-bap drum loop, and clean airy ambient pad. {VOCAL_DESC}, relaxing nostalgic midnight mood, uncluttered warm low-end.'
+      },
+      sleep_piano: {
+        num: 6,
+        cat: 'cafe',
+        badgeColor: 'purple',
+        name: '깊은 밤 수면 & 명상 솔로 피아노',
+        bpm: 60,
+        defaultVocal: 'instrumental',
+        desc: '타악기 없는 초저자극 펠트 그랜드 피아노 독주와 깊고 고요한 공간 잔향',
+        basePrompt: 'Deep night sleep and meditation solo piano, ultra-calm {BPM} BPM. Intimate soft felt grand piano melody with delicate hammer texture and spacious warm hall reverb, zero percussion, no drums. {VOCAL_DESC}, peaceful healing atmosphere for deep rest and contemplation.'
+      },
+      krnb_ballad: {
+        num: 7,
+        cat: 'ballad',
+        badgeColor: 'amber',
+        name: '세련된 K-Pop / R&B 감성 발라드',
+        bpm: 76,
+        defaultVocal: 'male',
+        desc: '실키한 일렉트릭 피아노 · 클린 핑거스타일 기타 · 깊은 서브 베이스 · 절제된 비트',
+        basePrompt: 'Modern emotional K-Pop and R&B soul ballad, {BPM} BPM. Silky electric piano chords, clean fingerstyle electric guitar arpeggios, deep warm sub-bass, and crisp minimal R&B rimshot drums. {VOCAL_DESC}, polished contemporary studio mix with clear separation.'
+      },
+      folk_driving: {
+        num: 8,
+        cat: 'upbeat',
+        badgeColor: 'emerald',
+        name: '서정적인 포크 & 어쿠스틱 드라이빙',
+        bpm: 105,
+        defaultVocal: 'male',
+        desc: '청량한 어쿠스틱 기타 스트러밍 · 따뜻한 베이스 · 경쾌한 스네어 리듬의 여행 감성',
+        basePrompt: 'Acoustic country and folk driving song, uplifting {BPM} BPM. Bright rhythmic strumming acoustic guitars, warm melodic bassline, and steady crisp snare groove. {VOCAL_DESC}, breezy open-road trip vibe, organic natural acoustic instruments.'
+      },
+      city_pop: {
+        num: 9,
+        cat: 'upbeat',
+        badgeColor: 'cyan',
+        name: '감성 신스웨이브 / 시티팝',
+        bpm: 108,
+        defaultVocal: 'female',
+        desc: '80년대 아날로그 신스 패드 · 펑키한 클린 일렉 기타 · 그루비한 베이스와 레트로 드럼',
+        basePrompt: 'Nostalgic 80s Japanese City Pop and soft synthwave, {BPM} BPM. Warm lush analog synth pads, funky clean electric guitar rhythm, groovy slap bassline, and crisp retro gated drums. {VOCAL_DESC}, neon twilight coastal drive atmosphere, clean balanced mix.'
+      },
+      bossa_nova: {
+        num: 10,
+        cat: 'cafe',
+        badgeColor: 'amber',
+        name: '보사노바 & 어쿠스틱 라운지',
+        bpm: 115,
+        defaultVocal: 'female',
+        desc: '나일론 클래식 기타 · 가벼운 쉐이커와 림샷 퍼커션 · 따뜻한 어쿠스틱 베이스',
+        basePrompt: 'Relaxing acoustic Bossa Nova lounge, breezy {BPM} BPM. Syncopated nylon-string classical guitar, light shaker and wooden rimshot percussion, and warm upright acoustic bass. {VOCAL_DESC}, sunny afternoon seaside cafe mood, pure uncluttered acoustic sound.'
+      },
+      dance_trot: {
+        num: 11,
+        cat: 'upbeat',
+        badgeColor: 'purple',
+        name: '신나는 댄스 트롯 / 레트로 메들리',
+        bpm: 158,
+        defaultVocal: 'male',
+        desc: '경쾌한 포온더플로어 댄스 비트 · 화려한 브라스 악센트 · 에너지 넘치는 리듬 기타',
+        basePrompt: 'Energetic upbeat Korean dance trot and retro synth pop, lively {BPM} BPM. Punchy four-on-the-floor dance beat, bright brass stabs, bouncy bassline, and energetic rhythm guitar. {VOCAL_DESC}, festive, joyful, and exciting party atmosphere.'
+      },
+      epic_ost: {
+        num: 12,
+        cat: 'ballad',
+        badgeColor: 'purple',
+        name: '웅장한 영화 OST / 에픽 인스트루멘탈',
+        bpm: 68,
+        defaultVocal: 'instrumental',
+        desc: '호소력 짙은 솔로 첼로와 바이올린 선율 · 웅장한 현악 오케스트라 · 팀파니 울림',
+        basePrompt: 'Emotional cinematic film score and epic orchestral OST, {BPM} BPM. Expressive solo cello and soaring violin lead, spacious orchestral strings, gentle piano motifs, and resonant timpani swell. {VOCAL_DESC}, deeply moving movie soundtrack production.'
+      }
+    };
+
+    const VOCAL_MODES = {
+      male: {
+        label: '남성 보컬 (Male)',
+        promptPart: 'Deep, expressive male tenor vocal singing with raw vulnerability and nostalgic longing in authentic {COUNTRY_STYLE} style'
+      },
+      female: {
+        label: '여성 보컬 (Female)',
+        promptPart: 'Clear, emotive female vocal singing with delicate warmth, airy breathiness, and heartfelt expression in {COUNTRY_STYLE} style'
+      },
+      duet: {
+        label: '남녀 듀엣 (Duet)',
+        promptPart: 'Soft, intimate male and female duet vocals harmonizing with deep emotional resonance in {COUNTRY_STYLE} style'
+      },
+      instrumental: {
+        label: '연주곡 전용 (No Vocals)',
+        promptPart: 'Instrumental only, strictly no vocals, allowing the lead melody instruments to shine clearly with {COUNTRY_STYLE} atmosphere'
+      }
+    };
+
+    const LANG_CONFIG = {
+      ko: {
+        flag: '🇰🇷', shortName: '한국어', label: '한국어 (KO)', englishName: 'Korean', stylePhrase: 'Korean emotional ballad', font: '"Noto Sans KR", sans-serif',
+        sampleTitle: '나의 작은 집',
+        sampleTopic: '서늘한 저녁 바람이 불어올 때, 어릴 적 집으로 돌아가던 골목길과 어머니의 따뜻한 차 향기가 그리운 마음'
+      },
+      my: {
+        flag: '🇲🇲', shortName: '미얀마어', label: '미얀마어 (MY)', englishName: 'Burmese (Myanmar)', stylePhrase: 'Burmese emotional', font: '"Noto Sans Myanmar", sans-serif',
+        sampleTitle: 'ငါ့ရဲ့ အိမ်ကလေး',
+        sampleTopic: 'အေးမြတဲ့ ညနေခင်းမှာ\nဟောင်းနွမ်းတဲ့ လမ်းကလေးအကြောင်း တွေးတယ်\nအိမ်ပြန်ချိန် ခေါင်းလောင်းသံလေးတွေ\nရင်ထဲမှာ ပြန်ကြားနေဆဲပါ\n(서늘한 저녁 무렵 집으로 돌아가던 종소리와 어머니의 차 향기가 그리운 나의 작은 집)'
+      },
+      en: {
+        flag: '🇺🇸', shortName: '영어', label: '영어 (EN)', englishName: 'English', stylePhrase: 'Western indie pop ballad', font: '"Plus Jakarta Sans", sans-serif',
+        sampleTitle: 'My Little Home',
+        sampleTopic: 'In the cool evening breeze, remembering the old quiet road home, the evening bells, and mother’s warm tea.'
+      },
+      es: {
+        flag: '🇪🇸', shortName: '스페인어', label: '스페인어 (ES)', englishName: 'Spanish', stylePhrase: 'Latin romantic acoustic', font: '"Plus Jakarta Sans", sans-serif',
+        sampleTitle: 'Mi Pequeño Hogar',
+        sampleTopic: 'En la brisa fresca de la tarde, recordando el viejo camino a casa, las campanas y el té caliente de mamá.'
+      },
+      vi: {
+        flag: '🇻🇳', shortName: '베트남어', label: '베트남어 (VI)', englishName: 'Vietnamese', stylePhrase: 'Vietnamese V-Pop nostalgic', font: '"Plus Jakarta Sans", "Noto Sans KR", sans-serif',
+        sampleTitle: 'Ngôi Nhà Nhỏ Của Tôi',
+        sampleTopic: 'Trong làn gió chiều mát lành, nhớ về con đường nhỏ ngày xưa, tiếng chuông chiều và hương trà ấm của mẹ.'
+      },
+      hi: {
+        flag: '🇮🇳', shortName: '인도어', label: '인도어/힌디어 (HI)', englishName: 'Hindi', stylePhrase: 'Hindi soulful Bollywood acoustic', font: '"Noto Sans Devanagari", sans-serif',
+        sampleTitle: 'मेरा छोटा सा घर',
+        sampleTopic: 'ठंडी शाम की हवा में, घर लौटने वाली पुरानी गली, शाम की घंटियों और माँ की गर्म चाय की यादें।'
+      },
+      id: {
+        flag: '🇮🇩', shortName: '인도네시아어', label: '인도네시아어 (ID)', englishName: 'Indonesian', stylePhrase: 'Indonesian Pop Galau emotional', font: '"Plus Jakarta Sans", sans-serif',
+        sampleTitle: 'Rumah Kecilku',
+        sampleTopic: 'Di angin sore yang sejuk, teringat jalan kecil pulang ke rumah, suara lonceng senja, dan teh hangat ibu.'
+      },
+      th: {
+        flag: '🇹🇭', shortName: '태국어', label: '태국어 (TH)', englishName: 'Thai', stylePhrase: 'Thai T-Pop heartfelt', font: '"Noto Sans Thai", sans-serif',
+        sampleTitle: 'บ้านหลังน้อยของฉัน',
+        sampleTopic: 'ในสายลมเย็นยามพลบค่ำ คิดถึงถนนสายเก่าทางกลับบ้าน เสียงกระดิ่งยามเย็น และกลิ่นชาอุ่นๆ ของแม่'
+      }
+    };
+
+    // 기본 탑재 샘플 데이터 (나의 작은 집 - ငါ့ရဲ့ အိမ်ကလေး)
+    function createDefaultSampleSong() {
+      return {
+        titleMy: 'ငါ့ရဲ့ အိမ်ကလေး',
+        titleKo: '나의 작은 집',
+        sections: [
+          {
+            tag: '[Intro]',
+            ratio: 0.0,
+            sceneDesc: '어스름한 저녁 공기를 여는 잔잔한 도입부',
+            lines: [
+              {
+                my: '(ဂီတသံစဉ် - ငြိမ့်ညောင်းသော စန္ဒရားနှင့် ဂစ်တာ)',
+                pron: '(기타 딴진 - 녜임 냐웅 도 산다야 네 기타)',
+                ko: '(잔잔한 피아노와 어쿠스틱 기타 도입 연주)',
+                translations: {
+                  ko: '나의 작은 집',
+                  my: 'ငါ့ရဲ့ အိမ်ကလေး',
+                  en: 'My Little Home',
+                  es: 'Mi Pequeño Hogar',
+                  vi: 'Ngôi Nhà Nhỏ Của Tôi',
+                  hi: 'मेरा छोटा सा घर',
+                  id: 'Rumah Kecilku',
+                  th: 'บ้านหลังน้อยของฉัน'
+                }
+              }
+            ]
+          },
+          {
+            tag: '[Verse 1]',
+            ratio: 0.07,
+            sceneDesc: '서늘한 저녁 무렵, 집으로 돌아가던 종소리',
+            lines: [
+              {
+                my: 'အေးမြတဲ့ ညနေခင်းမှာ',
+                pron: '에이 먀 데 냐 네 긴 흐마',
+                ko: '서늘한 저녁 무렵에',
+                translations: {
+                  ko: '서늘한 저녁 무렵에',
+                  my: 'အေးမြတဲ့ ညနေခင်းမှာ',
+                  en: 'In the cool, gentle evening breeze',
+                  es: 'En la fresca y suave tarde',
+                  vi: 'Trong buổi chiều mát lành',
+                  hi: 'ठंडी और सुहानी शाम के समय',
+                  id: 'Di sore hari yang sejuk',
+                  th: 'ในยามเย็นที่อากาศเย็นสบาย'
+                }
+              },
+              {
+                my: 'ဟောင်းနွမ်းတဲ့ လမ်းကလေးအကြောင်း တွေးတယ်',
+                pron: '하웅 눈 데 란 가 레이 아꺄웅 뛔 데',
+                ko: '낡고 오래된 작은 길에 대해 생각해요',
+                translations: {
+                  ko: '낡고 오래된 작은 길에 대해 생각해요',
+                  my: 'ဟောင်းနွမ်းတဲ့ လမ်းကလေးအကြောင်း တွေးတယ်',
+                  en: 'I think about that old, familiar little road',
+                  es: 'Pienso en aquel viejo y pequeño camino',
+                  vi: 'Tôi nhớ về con đường nhỏ thân quen ngày cũ',
+                  hi: 'मैं उस पुरानी छोटी सी गली के बारे में सोचता हूँ',
+                  id: 'Aku teringat jalan kecil yang telah usang itu',
+                  th: 'ฉันคิดถึงถนนสายเล็กๆ ที่เก่าแก่สายนั้น'
+                }
+              },
+              {
+                my: 'အိမ်ပြန်ချိန် ခေါင်းလောင်းသံလေးတွေ',
+                pron: '에인 뺜 체인 가웅 라웅 딴 레이 뒈',
+                ko: '집으로 돌아갈 시간의 작은 종소리들이',
+                translations: {
+                  ko: '집으로 돌아갈 시간의 작은 종소리들이',
+                  my: 'အိမ်ပြန်ချိန် ခေါင်းလောင်းသံလေးတွေ',
+                  en: 'The gentle chimes of bells calling us home',
+                  es: 'El sonido de las campanas al volver a casa',
+                  vi: 'Tiếng chuông nhỏ vang lên giờ trở về nhà',
+                  hi: 'घर लौटने के समय की वे प्यारी घंटियों की आवाज़',
+                  id: 'Suara lonceng kecil saat waktunya pulang ke rumah',
+                  th: 'เสียงกระดิ่งเล็กๆ ในยามกลับบ้าน'
+                }
+              },
+              {
+                my: 'ရင်ထဲမှာ ပြန်ကြားနေဆဲပါ',
+                pron: '인 테 흐마 뺜 짜 네 제 바',
+                ko: '가슴속에 여전히 다시 들려오네요',
+                translations: {
+                  ko: '가슴속에 여전히 다시 들려오네요',
+                  my: 'ရင်ထဲမှာ ပြန်ကြားနေဆဲပါ',
+                  en: 'Still echo softly inside my heart',
+                  es: 'Aún resuenan suavemente en mi corazón',
+                  vi: 'Vẫn còn vang vọng mãi trong trái tim tôi',
+                  hi: 'मेरे दिल के भीतर आज भी गूँज रही है',
+                  id: 'Masih terdengar jelas di dalam hatiku',
+                  th: 'ยังคงดังก้องอยู่ในหัวใจของฉันเสมอมา'
+                }
+              }
+            ]
+          },
+          {
+            tag: '[Pre-Chorus]',
+            ratio: 0.21,
+            sceneDesc: '멀리 떨어져 있지만 그리운 마음',
+            lines: [
+              {
+                my: 'ဝေးကွာသွားပေမဲ့ လွမ်းဆွတ်ဆဲ',
+                pron: '웨이 꽈 뜨와 뻬메 롼 솟 세',
+                ko: '멀리 떨어져 있지만 여전히 그리워요',
+                translations: {
+                  ko: '멀리 떨어져 있지만 여전히 그리워요',
+                  my: 'ဝေးကွာသွားပေမဲ့ လွမ်းဆွတ်ဆဲ',
+                  en: 'Though we are far apart, I still miss you deeply',
+                  es: 'Aunque estemos lejos, te sigo extrañando',
+                  vi: 'Dù đã cách xa nhưng nỗi nhớ vẫn còn nguyên',
+                  hi: 'भले ही हम दूर चले गए हैं, यादें अब भी ताज़ा हैं',
+                  id: 'Meski telah berpisah jauh, rasa rindu ini masih ada',
+                  th: 'แม้จะอยู่ห่างไกลกัน แต่ใจยังคงคิดถึงเสมอ'
+                }
+              },
+              {
+                my: 'ခဏလေး ပြန်ရောက်ချင်တယ်',
+                pron: '카나 레이 뺜 야욱 친 데',
+                ko: '잠시라도 다시 돌아가고 싶어요',
+                translations: {
+                  ko: '잠시라도 다시 돌아가고 싶어요',
+                  my: 'ခဏလေး ပြန်ရောက်ချင်တယ်',
+                  en: 'I wish I could return just for a fleeting moment',
+                  es: 'Quisiera volver aunque sea por un instante',
+                  vi: 'Chỉ mong được quay trở lại dù chỉ một khoảnh khắc',
+                  hi: 'काश मैं एक पल के लिए ही सही, वापस लौट पाता',
+                  id: 'Ingin rasanya kembali walau hanya sekejap',
+                  th: 'อยากจะย้อนกลับไปอีกสักครั้งแม้เพียงชั่วครู่'
+                }
+              }
+            ]
+          },
+          {
+            tag: '[Chorus]',
+            ratio: 0.30,
+            sceneDesc: '따뜻한 미소와 빛이 머무는 나의 작은 집',
+            lines: [
+              {
+                my: 'ငါ့ရဲ့ အိမ်ကလေး နွေးထွေးတဲ့ အပြုံးတွေရှိတဲ့နေရာ',
+                pron: '응아 예 에인 가 레이 눼 퉤 데 아 쯍 뒈 시 데 네야',
+                ko: '나의 작은 집, 따뜻한 미소들이 머무는 곳',
+                translations: {
+                  ko: '나의 작은 집, 따뜻한 미소들이 머무는 곳',
+                  my: 'ငါ့ရဲ့ အိမ်ကလေး နွေးထွေးတဲ့ အပြုံးတွေရှိတဲ့နေရာ',
+                  en: 'My little home, where warm smiles always dwell',
+                  es: 'Mi pequeño hogar, donde viven cálidas sonrisas',
+                  vi: 'Ngôi nhà nhỏ của tôi, nơi có những nụ cười ấm áp',
+                  hi: 'मेरा छोटा सा घर, जहाँ प्यारी मुस्कानें बसती हैं',
+                  id: 'Rumah kecilku, tempat senyuman hangat berada',
+                  th: 'บ้านหลังน้อยของฉัน สถานที่ที่มีรอยยิ้มอันอบอุ่น'
+                }
+              },
+              {
+                my: 'ဝေးကွာနေပေမဲ့ ရင်ထဲမှာ အမြဲတမ်း',
+                pron: '웨이 꽈 네 뻬메 인 테 흐마 아 몌 딴',
+                ko: '멀리 떨어져 있어도 내 가슴속엔 언제나',
+                translations: {
+                  ko: '멀리 떨어져 있어도 내 가슴속엔 언제나',
+                  my: 'ဝေးကွာနေပေမဲ့ ရင်ထဲမှာ အမြဲတမ်း',
+                  en: 'Though we are far apart, deep inside my heart',
+                  es: 'Aunque estemos lejos, siempre en mi corazón',
+                  vi: 'Dù cách xa muôn trùng, nhưng sâu trong tim này',
+                  hi: 'भले ही हम दूर हैं, मेरे दिल में हमेशा',
+                  id: 'Meski terpisah jarak jauh, di dalam hatiku selalu',
+                  th: 'แม้จะอยู่ห่างไกล แต่ในใจของฉันเสมอมา'
+                }
+              },
+              {
+                my: 'မင်းရဲ့ အလင်းရောင် ရှိနေတယ် ငါ့ရဲ့ အိမ်ကလေး',
+                pron: '민 예 아린야웅 시 네 데 응아 예 에인 가 레이',
+                ko: '너의 빛이 환하게 비추고 있어, 나의 작은 집이여',
+                translations: {
+                  ko: '너의 빛이 환하게 비추고 있어, 나의 작은 집이여',
+                  my: 'မင်းရဲ့ အလင်းရောင် ရှိနေတယ် ငါ့ရဲ့ အိမ်ကလေး',
+                  en: 'Your gentle light still shines, my sweet little home',
+                  es: 'Tu luz sigue brillando, mi querido hogar',
+                  vi: 'Ánh sáng của người vẫn luôn tỏa sáng, ngôi nhà nhỏ ơi',
+                  hi: 'तुम्हारी रोशनी हमेशा चमकती है, मेरे प्यारे घर',
+                  id: 'Cahayamu selalu bersinar, rumah kecilku',
+                  th: 'แสงสว่างของเธอยังคงส่องประกาย บ้านหลังน้อยของฉัน'
+                }
+              }
+            ]
+          },
+          {
+            tag: '[Verse 2]',
+            ratio: 0.48,
+            sceneDesc: '빗방울과 어머니의 따뜻한 차 향기',
+            lines: [
+              {
+                my: 'မိုးစက်တွေ ပွင့်သစ်တဲ့အခါ အမေ့ရဲ့ လက်ဖက်ရည်နံ့ သင်းတယ်',
+                pron: '모 젯 뒈 삔 띳 데 아카 아메 예 라펫예 난 띤 데',
+                ko: '빗방울이 맺힐 때면 어머니의 차 향기가 은은히 퍼져요',
+                translations: {
+                  ko: '빗방울이 맺힐 때면 어머니의 차 향기가 은은히 퍼져요',
+                  my: 'မိုးစက်တွေ ပွင့်သစ်တဲ့အခါ အမေ့ရဲ့ လက်ဖက်ရည်နံ့ သင်းတယ်',
+                  en: 'When raindrops fall, the aroma of mother’s warm tea fills the air',
+                  es: 'Cuando cae la lluvia, el aroma del té de mamá llena el aire',
+                  vi: 'Khi hạt mưa rơi, hương trà ấm của mẹ lại thoang thoảng bay',
+                  hi: 'जब बारिश की बूँदें गिरती हैं, माँ की चाय की खुशबू महक उठती है',
+                  id: 'Saat rintik hujan turun, aroma teh hangat ibu tercium harum',
+                  th: 'เมื่อสายฝนโปรยปราย กลิ่นชาอุ่นๆ ของแม่ก็หอมฟุ้งขึ้นมา'
+                }
+              },
+              {
+                my: 'ကလေးဘဝ အိမ်မက်ဟောင်းလေးတွေ ရင်မှာ ပြန်လည် နိုးထလာတယ်',
+                pron: '칼레이 바와 에인멧 하웅 레이 뒈 인 흐마 뺜 레 노 타 라 데',
+                ko: '어린 시절의 오래된 작은 꿈들이 가슴속에서 다시 깨어나네요',
+                translations: {
+                  ko: '어린 시절의 오래된 작은 꿈들이 가슴속에서 다시 깨어나네요',
+                  my: 'ကလေးဘဝ အိမ်မက်ဟောင်းလေးတွေ ရင်မှာ ပြန်လည် နိုးထလာတယ်',
+                  en: 'Sweet childhood dreams awaken once again inside my chest',
+                  es: 'Los viejos sueños de la infancia despiertan en mi pecho',
+                  vi: 'Những giấc mơ tuổi thơ xưa lại thức giấc trong lồng ngực',
+                  hi: 'बचपन के वे पुराने सपने दिल में फिर से जाग उठते हैं',
+                  id: 'Mimpi-mimpi kecil masa kecil kembali terbangun di dadaku',
+                  th: 'ความฝันในวัยเด็กวันวานได้ตื่นขึ้นมาอีกครั้งในหัวใจ'
+                }
+              }
+            ]
+          },
+          {
+            tag: '[Bridge]',
+            ratio: 0.68,
+            sceneDesc: '어둠 속 길을 밝혀주는 작은 등불',
+            lines: [
+              {
+                my: 'ဘယ်လောက်ပဲ ခရီးတွေ ဝေးပါစေ ဒီနှလုံးသားမှာ မင်းပဲရှိတယ်',
+                pron: '베 라욱 베 카이 뒈 웨이 바 제 디 흐나론 따 흐마 민 베 시 데',
+                ko: '아무리 먼 길을 떠나와 있어도 이 심장 속엔 오직 너뿐이야',
+                translations: {
+                  ko: '아무리 먼 길을 떠나와 있어도 이 심장 속엔 오직 너뿐이야',
+                  my: 'ဘယ်လောက်ပဲ ခရီးတွေ ဝေးပါစေ ဒီနှလုံးသားမှာ မင်းပဲရှိတယ်',
+                  en: 'No matter how far I travel, only you live inside this heart',
+                  es: 'Por muy lejos que viaje, solo tú vives en mi corazón',
+                  vi: 'Dù hành trình có xa xôi đến đâu, trong trái tim này chỉ có người',
+                  hi: 'सफ़र चाहे कितना भी लंबा हो, इस दिल में सिर्फ़ तुम ही हो',
+                  id: 'Sejauh apa pun perjalanan ini, hanya kamu yang ada di hatiku',
+                  th: 'ไม่ว่าการเดินทางจะไกลแสนไกล ในหัวใจดวงนี้มีเพียงเธอเท่านั้น'
+                }
+              },
+              {
+                my: 'အမှောင်ထုထဲ လမ်းပြတဲ့ မီးအိမ်လေးလို ငါ့ရဲ့ အိမ်ကလေး',
+                pron: '아 흐마웅 투 테 란 뺘 데 미 에인 레이 로 응아 예 에인 가 레이',
+                ko: '어둠 속에서 길을 밝혀주는 작은 등불처럼 나의 작은 집이여',
+                translations: {
+                  ko: '어둠 속에서 길을 밝혀주는 작은 등불처럼 나의 작은 집이여',
+                  my: 'အမှောင်ထုထဲ လမ်းပြတဲ့ မီးအိမ်လေးလို ငါ့ရဲ့ အိမ်ကလေး',
+                  en: 'Like a small lantern guiding me through the dark, my little home',
+                  es: 'Como una pequeña linterna guiándome en la oscuridad, mi hogar',
+                  vi: 'Như ngọn đèn nhỏ soi lối trong đêm tối, ngôi nhà nhỏ của tôi',
+                  hi: 'अंधेरे में राह दिखाने वाले छोटे दीये की तरह, मेरा प्यारा घर',
+                  id: 'Bagaikan lentera kecil penuntun dalam gelap, rumah kecilku',
+                  th: 'ดั่งตะเกียงดวงน้อยที่ส่องทางในความมืด บ้านหลังน้อยของฉัน'
+                }
+              }
+            ]
+          },
+          {
+            tag: '[Outro]',
+            ratio: 0.88,
+            sceneDesc: '평온하고 포근한 집으로 돌아가는 길',
+            lines: [
+              {
+                my: 'ငါ့ရဲ့ အိမ်ကလေး... အေးချမ်းတဲ့ အိမ်ပြန်လမ်း',
+                pron: '응아 예 에인 가 레이... 에이 찬 데 에인 뺜 란',
+                ko: '나의 작은 집이여... 평온하고 포근한 집으로 돌아가는 길',
+                translations: {
+                  ko: '나의 작은 집이여... 평온하고 포근한 집으로 돌아가는 길',
+                  my: 'ငါ့ရဲ့ အိမ်ကလေး... အေးချမ်းတဲ့ အိမ်ပြန်လမ်း',
+                  en: 'My little home... the peaceful road leading back to you',
+                  es: 'Mi pequeño hogar... el camino tranquilo de regreso a casa',
+                  vi: 'Ngôi nhà nhỏ của tôi... con đường bình yên trở về nhà',
+                  hi: 'मेरा छोटा सा घर... घर लौटने की वह शांत और सुकून भरी राह',
+                  id: 'Rumah kecilku... jalan pulang yang damai dan menenangkan',
+                  th: 'บ้านหลังน้อยของฉัน... เส้นทางกลับบ้านที่แสนสงบสุข'
+                }
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    // 전역 상태
+    let currentSongLang = 'my';
+    let isTopicUserEdited = false;
+    let currentPreset = 'clean_ballad';
+    let currentCategory = 'all';
+    let currentBpm = 72;
+    let currentVocalMode = 'male';
+    let songData = createDefaultSampleSong();
+    let canvasLang = 'my';
+    let builtinSceneType = 'rainy_village';
+    let customBgImageObj = null;
+
+    // =========================================================================
+    // 2. 초기화 및 BYOK 보안 API 키 관리
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedKey = localStorage.getItem('myanmar_studio_gemini_key');
+      if (savedKey) {
+        document.getElementById('apiKeyInput').value = savedKey;
+      }
+      const topicEl = document.getElementById('topicInput');
+      if (topicEl) {
+        topicEl.addEventListener('input', () => { isTopicUserEdited = true; });
+      }
+      updateConnectionBadge();
+      renderGenreGrid();
+      selectPreset('clean_ballad', false);
+      syncAllUI();
+    });
+
+    function toggleGuideModal(show) {
+      const modal = document.getElementById('guideModal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function toggleKeyVisibility() {
+      const input = document.getElementById('apiKeyInput');
+      const btn = document.getElementById('toggleEyeBtn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+      }
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      if (!key) {
+        showToast('입력된 API 키가 없습니다. 키를 입력한 뒤 저장해 주세요.', '⚠️');
+        return;
+      }
+      localStorage.setItem('myanmar_studio_gemini_key', key);
+      updateConnectionBadge();
+      showToast('API 키가 내 브라우저(localStorage)에 안전하게 저장되었습니다.');
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem('myanmar_studio_gemini_key');
+      document.getElementById('apiKeyInput').value = '';
+      updateConnectionBadge();
+      showToast('API 키가 삭제되었습니다. 샘플 체험 모드로 전환됩니다.', 'ℹ️');
+    }
+
+    function getActiveApiKey() {
+      return document.getElementById('apiKeyInput').value.trim() || localStorage.getItem('myanmar_studio_gemini_key') || '';
+    }
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById('statusBadge');
+      const hasKey = Boolean(getActiveApiKey());
+      if (hasKey) {
+        badge.textContent = 'API 키 연결됨';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+      } else {
+        badge.textContent = '샘플 체험 모드';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+      }
+    }
+
+    function showToast(msg, icon = '✔') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2800);
+    }
+
+    // 괄호 완전 제거 함수
+    function stripParentheses(text) {
+      if (!text) return '';
+      return text
+        .replace(/\(([^)]+)\)/g, ' - $1')
+        .replace(/\[([^\]]+)\]/g, '$1')
+        .replace(/[()（）\[\]]/g, '')
+        .replace(/\s+-\s+-/g, ' -')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function copyToClipboard(text, message) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (err) {
+        showToast('복사에 실패했습니다. 직접 드래그하여 복사해 주세요.', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyTextById(id, message) {
+      const el = document.getElementById(id);
+      if (el) copyToClipboard(el.value, message);
+    }
+
+    // =========================================================================
+    // 3. 12종 장르 그리드 · 실시간 BPM · 보컬 모드 & 탭 전환
+    // =========================================================================
+    function filterGenreCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition cursor-pointer';
+        } else {
+          btn.className = 'cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer';
+        }
+      });
+      renderGenreGrid();
+    }
+
+    function renderGenreGrid() {
+      const grid = document.getElementById('genreGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const colorMap = {
+        amber: { title: 'text-amber-300', badge: 'bg-amber-500/20 text-amber-200' },
+        cyan: { title: 'text-cyan-300', badge: 'bg-cyan-500/20 text-cyan-200' },
+        purple: { title: 'text-purple-300', badge: 'bg-purple-500/20 text-purple-200' },
+        emerald: { title: 'text-emerald-300', badge: 'bg-emerald-500/20 text-emerald-200' }
+      };
+
+      Object.entries(PRESETS).forEach(([key, item]) => {
+        if (currentCategory !== 'all' && item.cat !== currentCategory) return;
+
+        const isSelected = currentPreset === key;
+        const colors = colorMap[item.badgeColor] || colorMap.amber;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.preset = key;
+        btn.onclick = () => selectPreset(key, true);
+        btn.className = isSelected
+          ? 'preset-btn text-left p-3 rounded-xl border-2 border-amber-500 bg-amber-500/10 transition cursor-pointer flex flex-col justify-between'
+          : 'preset-btn text-left p-3 rounded-xl border border-slate-700/90 bg-slate-900/70 hover:border-slate-500 transition cursor-pointer flex flex-col justify-between';
+
+        btn.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <span class="text-xs sm:text-sm font-bold ${colors.title} leading-snug">${item.num}. ${item.name}</span>
+            <span class="shrink-0 text-[10px] font-mono font-semibold px-2 py-0.5 rounded ${colors.badge}">${item.bpm} BPM</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed line-clamp-2">${item.desc}</p>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function rebuildStylePrompt() {
+      const preset = PRESETS[currentPreset] || PRESETS.clean_ballad;
+      const vocal = VOCAL_MODES[currentVocalMode] || VOCAL_MODES.male;
+      const langInfo = LANG_CONFIG[currentSongLang] || LANG_CONFIG.my;
+      const vocalResolved = vocal.promptPart.replace('{COUNTRY_STYLE}', langInfo.stylePhrase);
+      const compiled = preset.basePrompt
+        .replace('{BPM}', String(currentBpm))
+        .replace('{VOCAL_DESC}', vocalResolved);
+      document.getElementById('stylePromptInput').value = compiled;
+    }
+
+    async function selectSongLanguage(langCode) {
+      currentSongLang = langCode;
+      const info = LANG_CONFIG[langCode] || LANG_CONFIG.my;
+
+      const badge = document.getElementById('activeSongLangBadge');
+      if (badge) badge.textContent = `작사 언어: ${info.flag} ${info.label}`;
+
+      document.querySelectorAll('.song-lang-btn').forEach(btn => {
+        if (btn.dataset.slang === langCode) {
+          btn.className = 'song-lang-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition cursor-pointer';
+        } else {
+          btn.className = 'song-lang-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer';
+        }
+      });
+
+      // 사용자가 직접 새 주제를 타이핑하지 않은 상태라면 입력창 예시도 선택한 국가 언어로 자동 전환
+      const topicEl = document.getElementById('topicInput');
+      if (topicEl && !isTopicUserEdited && info.sampleTopic) {
+        topicEl.value = info.sampleTopic;
+      }
+
+      // 샘플 곡 제목도 선택한 언어 제목으로 동기화
+      if (info.sampleTitle && songData.titleKo.includes('나의 작은 집')) {
+        songData.titleMy = info.sampleTitle;
+      }
+
+      rebuildStylePrompt();
+      await ensureLanguageTranslated(langCode);
+
+      // 캔버스 자막 언어도 선택한 작사 언어로 함께 동기화
+      canvasLang = langCode;
+      const canvasBadge = document.getElementById('canvasLangBadge');
+      if (canvasBadge) canvasBadge.textContent = `현재 자막: ${info.label}`;
+      document.querySelectorAll('.canvas-lang-btn').forEach(btn => {
+        if (btn.dataset.lang === langCode) {
+          btn.className = 'canvas-lang-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition cursor-pointer';
+        } else {
+          btn.className = 'canvas-lang-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer';
+        }
+      });
+
+      syncAllUI();
+      showToast(`작사 국가가 ${info.flag} ${info.label}로 설정되었습니다! (입력 예시 · 프롬프트 · 가사표 반영)`);
+    }
+
+    function selectPreset(key, notify = true) {
+      currentPreset = key;
+      const preset = PRESETS[key];
+      currentBpm = preset.bpm;
+      currentVocalMode = preset.defaultVocal || 'male';
+
+      document.getElementById('bpmSlider').value = currentBpm;
+      document.getElementById('bpmNumberInput').value = currentBpm;
+
+      updateVocalButtonsUI();
+      renderGenreGrid();
+      rebuildStylePrompt();
+
+      if (notify) {
+        showToast(`${preset.name} (${currentBpm} BPM) 프롬프트가 적용되었습니다.`);
+      }
+    }
+
+    function updateBpm(val) {
+      let num = parseInt(val, 10);
+      if (isNaN(num)) return;
+      num = Math.max(50, Math.min(180, num));
+      currentBpm = num;
+      document.getElementById('bpmSlider').value = num;
+      document.getElementById('bpmNumberInput').value = num;
+      rebuildStylePrompt();
+    }
+
+    function updateVocalButtonsUI() {
+      document.querySelectorAll('.vocal-btn').forEach(btn => {
+        if (btn.dataset.vocal === currentVocalMode) {
+          btn.className = 'vocal-btn px-3 py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-500 transition cursor-pointer text-left';
+        } else {
+          btn.className = 'vocal-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700 hover:border-slate-500 transition cursor-pointer text-left';
+        }
+      });
+    }
+
+    function selectVocalMode(mode) {
+      currentVocalMode = mode;
+      updateVocalButtonsUI();
+      rebuildStylePrompt();
+      showToast(`보컬/연주 모드 변경: ${VOCAL_MODES[mode].label}`);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      const targetPanel = document.getElementById(tabId);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shadow-md transition cursor-pointer';
+        } else {
+          btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition cursor-pointer';
+        }
+      });
+
+      if (tabId === 'tab-canvas') {
+        renderHeroCanvas();
+      }
+    }
+
+    function formatSeconds(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = Math.floor(totalSec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getComputedTimelines() {
+      const durEl = document.getElementById('durationSelect');
+      const totalDuration = durEl ? (parseInt(durEl.value, 10) || 260) : 260;
+      return songData.sections.map((sec, idx) => {
+        const ratio = typeof sec.ratio === 'number' ? sec.ratio : idx / songData.sections.length;
+        return formatSeconds(Math.round(totalDuration * ratio));
+      });
+    }
+
+    function recalculateTimelines() {
+      syncAllUI();
+      showToast('목표 곡 길이에 맞춰 타임라인이 자동 재계산되었습니다.');
+    }
+
+    // =========================================================================
+    // 5. 올인원 패키지 AI 생성 (BYOK Gemini 3 Flash & 무키 데모 폴백)
+    // =========================================================================
+    function runInstantDemo() {
+      songData = createDefaultSampleSong();
+      isTopicUserEdited = false;
+      const info = LANG_CONFIG[currentSongLang] || LANG_CONFIG.my;
+      if (info.sampleTitle) songData.titleMy = info.sampleTitle;
+      document.getElementById('topicInput').value = info.sampleTopic || LANG_CONFIG.my.sampleTopic;
+      syncAllUI();
+      showToast(`샘플 곡 <${songData.titleMy} - ${songData.titleKo}> 데이터가 불러와졌습니다!`);
+    }
+
+    async function generateAllInOnePackage() {
+      const apiKey = getActiveApiKey();
+      const topic = document.getElementById('topicInput').value.trim();
+
+      if (!topic) {
+        showToast('곡 주제나 4줄 초안 가사를 먼저 입력해 주세요.', '⚠️');
+        return;
+      }
+
+      // API 키가 없는 방문자인 경우 안내 후 현재 선택된 국가 언어로 내장 데모 빌더 실행
+      if (!apiKey) {
+        runBuiltInDemoFallback(topic);
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      const icon = document.getElementById('genIcon');
+      const label = document.getElementById('genLabel');
+      const targetLangInfo = LANG_CONFIG[currentSongLang] || LANG_CONFIG.my;
+      btn.disabled = true;
+      icon.innerHTML = '<div class="loader-spin !border-slate-950 !border-t-transparent"></div>';
+      label.textContent = `Gemini AI가 ${targetLangInfo.shortName} 완곡 가사 · 발음 · 8개국 번역 생성 중...`;
+
+      const presetName = `${PRESETS[currentPreset].name} (${currentBpm} BPM, ${VOCAL_MODES[currentVocalMode].label})`;
+      const systemInstruction = `You are a professional multilingual lyricist, Korean Hangul phonetic specialist, and YouTube producer.
+CRITICAL LANGUAGE MANDATE:
+The user has explicitly selected "${targetLangInfo.englishName}" (language code: "${currentSongLang}") as the PRIMARY SONG LANGUAGE.
+Even if the user's input prompt/draft is written in Korean, Myanmar, or any other language, you MUST translate/adapt the theme and write the ENTIRE song lyrics and song title ("titleMy") natively in ${targetLangInfo.englishName} (${currentSongLang})! Do NOT leave the lyrics in the input language unless it is ${targetLangInfo.englishName}.
+
+RULES:
+1. Create 7 sections in order: [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Outro] with proportional "ratio" values between 0.0 and 0.90.
+2. For EVERY lyric line, provide:
+   - "my": poetic lyric line written natively in ${targetLangInfo.englishName} (${currentSongLang})
+   - "pron": accurate Korean Hangul phonetic pronunciation (한글 발음) of the ${targetLangInfo.englishName} lyric line
+   - "ko": natural Korean translation
+   - "translations": object with natural subtitle translations for all 8 languages: "ko" (Korean), "my" (Burmese), "en" (English), "es" (Spanish), "vi" (Vietnamese), "hi" (Hindi), "id" (Indonesian), "th" (Thai). Ensure "${currentSongLang}" matches the primary lyric line in "my".
+3. Include "titleMy" (song title written in ${targetLangInfo.englishName}), "titleKo" (Korean title), and a short Korean "sceneDesc" per section.
+Musical style context: ${presetName}.`;
+      const responseSchema = {
+        type: 'OBJECT',
+        properties: {
+          titleMy: { type: 'STRING' },
+          titleKo: { type: 'STRING' },
+          sections: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                tag: { type: 'STRING' },
+                ratio: { type: 'NUMBER' },
+                sceneDesc: { type: 'STRING' },
+                lines: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      my: { type: 'STRING' },
+                      pron: { type: 'STRING' },
+                      ko: { type: 'STRING' },
+                      translations: {
+                        type: 'OBJECT',
+                        properties: {
+                          ko: { type: 'STRING' },
+                          my: { type: 'STRING' },
+                          en: { type: 'STRING' },
+                          es: { type: 'STRING' },
+                          vi: { type: 'STRING' },
+                          hi: { type: 'STRING' },
+                          id: { type: 'STRING' },
+                          th: { type: 'STRING' }
+                        },
+                        required: ['ko', 'my', 'en', 'es', 'vi', 'hi', 'id', 'th']
+                      }
+                    },
+                    required: ['my', 'pron', 'ko', 'translations']
+                  }
+                }
+              },
+              required: ['tag', 'ratio', 'sceneDesc', 'lines']
+            }
+          }
+        },
+        required: ['titleMy', 'titleKo', 'sections']
+      };
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ parts: [{ text: `Target Song Language: ${targetLangInfo.englishName} (${currentSongLang})\nTheme / Draft Lyrics:\n${topic}` }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema
+            }
+          })
+        });
+
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message || 'API 오류');
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('응답이 비어 있습니다.');
+
+        const parsed = JSON.parse(rawText);
+        songData = parsed;
+        syncAllUI();
+        showToast(`${targetLangInfo.flag} ${targetLangInfo.shortName} 완곡 가사 · 한글 발음 · 8개국 번역 패키지가 완성되었습니다!`, '🎉');
+      } catch (err) {
+        console.error(err);
+        showToast(`AI 생성 오류: ${err.message} (API 키를 확인해 주세요)`, '⚠️');
+      } finally {
+        btn.disabled = false;
+        icon.textContent = '✨';
+        label.textContent = '올인원 패키지 생성하기';
+      }
+    }
+
+    function runBuiltInDemoFallback(topic) {
+      const targetLangInfo = LANG_CONFIG[currentSongLang] || LANG_CONFIG.my;
+      songData = createDefaultSampleSong();
+      songData.titleMy = targetLangInfo.sampleTitle || songData.titleMy;
+      const shortClean = stripParentheses(topic).slice(0, 22);
+      if (shortClean && isTopicUserEdited) {
+        songData.titleKo = `${shortClean} - 샘플`;
+      }
+      syncAllUI();
+      showToast(`API 키 미입력 상태여서 ${targetLangInfo.flag} ${targetLangInfo.shortName} 샘플 가사로 전환했습니다. 새 주제를 직접 작사하려면 상단에 무료 API 키를 저장해 주세요!`, '⚠️');
+    }
+
+    function syncAllUI() {
+      const langInfo = LANG_CONFIG[currentSongLang] || LANG_CONFIG.my;
+      const cleanTitleMy = stripParentheses(songData.titleMy || langInfo.sampleTitle || '나의 작은 집');
+      const cleanTitleKo = stripParentheses(songData.titleKo || '나의 작은 집');
+      const combinedTitle = cleanTitleMy === cleanTitleKo ? cleanTitleKo : `${cleanTitleMy} - ${cleanTitleKo}`;
+
+      const badge = document.getElementById('currentSongBadge');
+      if (badge) badge.textContent = combinedTitle;
+
+      const heading = document.getElementById('lyricsTabHeading');
+      if (heading) heading.textContent = `완곡 ${langInfo.shortName} 가사 · 한국어 발음 · 번역표`;
+
+      const copyPureBtn = document.getElementById('copyPureLyricsBtn');
+      if (copyPureBtn) copyPureBtn.textContent = `🎵 순수 ${langInfo.shortName} 가사만 복사 (Suno/플로우뮤직용)`;
+
+      const mainColHeader = document.getElementById('mainLyricColHeader');
+      if (mainColHeader) mainColHeader.textContent = `${langInfo.shortName} 원문 가사`;
+
+      const extraColHeader = document.getElementById('extraLangColHeader');
+      const showExtraCol = canvasLang !== 'ko' && canvasLang !== currentSongLang;
+      if (extraColHeader) {
+        if (showExtraCol) {
+          extraColHeader.classList.remove('hidden');
+          extraColHeader.textContent = `${LANG_CONFIG[canvasLang]?.shortName || '선택 언어'} 번역`;
+        } else {
+          extraColHeader.classList.add('hidden');
+        }
+      }
+
+      const times = getComputedTimelines();
+      const tbody = document.getElementById('lyricsTableBody');
+      if (tbody) {
+        tbody.innerHTML = '';
+        songData.sections.forEach((sec, sIdx) => {
+          const timeStr = times[sIdx] || '00:00';
+          sec.lines.forEach((line, lIdx) => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-900/60 transition';
+            const mainText = (line.translations && line.translations[currentSongLang]) ? line.translations[currentSongLang] : (line.my || '');
+            const extraText = showExtraCol ? getLineTextForLang(line, canvasLang) : '';
+            tr.innerHTML = `
+              <td class="py-3 px-4 align-top text-xs font-mono text-amber-300 whitespace-nowrap">
+                ${lIdx === 0 ? `<span class="font-bold">${sec.tag}</span><br><span class="text-slate-400">${timeStr}</span>` : ''}
+              </td>
+              <td class="py-3 px-4 align-top text-slate-100 font-medium leading-relaxed">${mainText}</td>
+              <td class="py-3 px-4 align-top text-cyan-200/90 text-xs sm:text-sm leading-relaxed">${line.pron || ''}</td>
+              <td class="py-3 px-4 align-top text-slate-300 text-xs sm:text-sm leading-relaxed">${line.ko || ''}</td>
+              ${showExtraCol ? `<td class="py-3 px-4 align-top text-amber-200/90 text-xs sm:text-sm leading-relaxed">${extraText}</td>` : ''}
+            `;
+            tbody.appendChild(tr);
+          });
+        });
+      }
+
+      const ytTitle = document.getElementById('ytTitleInput');
+      const ytDesc = document.getElementById('ytDescInput');
+      if (ytTitle) {
+        ytTitle.value = stripParentheses(`${combinedTitle} | 서늘한 저녁 무렵 고향과 가족이 그리운 밤 | ${langInfo.shortName} 감성 어쿠스틱 발라드`);
+      }
+      if (ytDesc) {
+        const timelineLines = songData.sections.map((sec, idx) => {
+          const cleanTag = sec.tag.replace(/[\[\]]/g, '');
+          const firstLine = (sec.lines[0]?.translations?.[currentSongLang]) || sec.lines[0]?.my || '';
+          return `${times[idx]} ${cleanTag} - ${stripParentheses(firstLine)} - ${stripParentheses(sec.sceneDesc || '')}`;
+        }).join('\n');
+
+        const rawDesc = `서늘한 저녁 바람이 불어올 때면 어릴 적 집으로 돌아가던 길의 맑은 종소리와 따뜻한 고향의 온기가 떠오릅니다. 몸은 비록 멀리 떨어져 있어도 어둠 속에서 길을 밝혀주는 작은 등불처럼 가슴속에 언제나 환하게 빛나는 추억을 담은 감성 어쿠스틱 발라드 ${combinedTitle}입니다.
+
+불필요한 악기들을 덜어내고 맑은 어쿠스틱 기타와 따뜻한 피아노, 서정적인 첼로 선율만으로 담백하게 채워 호소력 짙은 보컬과 시적인 가사가 더욱 깊게 스며듭니다. 바쁜 하루를 마치고 집으로 돌아가는 퇴근길이나, 고요한 밤 소중한 사람들이 그리워질 때 편안하게 감상해 보세요.
+
+⏱️ 타임라인
+${timelineLines}
+
+🔔 구독과 알림 설정 안내
+오늘의 음악이 여러분의 지친 하루 끝에 따뜻한 위로와 휴식이 되었다면 구독과 좋아요, 알림 설정을 부탁드립니다. 매일 밤 마음을 어루만지는 잔잔한 감성 음악과 플레이리스트로 찾아뵙겠습니다.
+
+#${cleanTitleKo.replace(/\s+/g, '')} #감성발라드 #어쿠스틱발라드 #고향그리움 #퇴근길BGM #AcousticBallad`;
+        ytDesc.value = stripParentheses(rawDesc);
+      }
+
+      const secSelect = document.getElementById('sectionSelect');
+      if (secSelect) {
+        const prevVal = secSelect.value;
+        secSelect.innerHTML = '';
+        songData.sections.forEach((sec, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.className = 'bg-slate-900';
+          opt.textContent = `${times[idx]} ${sec.tag} - ${sec.sceneDesc || ''}`;
+          secSelect.appendChild(opt);
+        });
+        if (prevVal && parseInt(prevVal, 10) < songData.sections.length) {
+          secSelect.value = prevVal;
+        }
+        onSectionChange();
+      }
+    }
+
+    function copyPureTargetLyrics() {
+      const langInfo = LANG_CONFIG[currentSongLang] || LANG_CONFIG.my;
+      const blocks = songData.sections.map(sec => {
+        const lines = sec.lines
+          .map(l => (l.translations && l.translations[currentSongLang]) ? l.translations[currentSongLang] : l.my)
+          .filter(Boolean)
+          .join('\n');
+        return `${sec.tag}\n${lines}`;
+      });
+      copyToClipboard(blocks.join('\n\n'), `순수 ${langInfo.shortName} 가사가 복사되었습니다!`);
+    }
+
+    function copyFullLyricTable() {
+      const blocks = songData.sections.map(sec => {
+        const lines = sec.lines.map(l => {
+          const mainText = (l.translations && l.translations[currentSongLang]) ? l.translations[currentSongLang] : l.my;
+          return `${mainText}\n발음: ${l.pron || ''}\n뜻: ${l.ko || ''}`;
+        }).join('\n\n');
+        return `${sec.tag}\n${lines}`;
+      });
+      copyToClipboard(blocks.join('\n\n---\n\n'), '전체 가사 · 발음 · 번역표가 복사되었습니다!');
+    }
+
+    // =========================================================================
+    // 6. 8개국 다국어 16:9 자막 캔버스 엔진 (1920x1080) & 실시간 자동 번역
+    // =========================================================================
+    function getLineTextForLang(line, langCode) {
+      if (!line) return '';
+      if (line.translations && line.translations[langCode]) {
+        return line.translations[langCode];
+      }
+      if (langCode === 'ko' && line.ko) return line.ko;
+      if (langCode === 'my' && line.my) return line.my;
+      return line.my || line.ko || '';
+    }
+
+    function onSectionChange() {
+      const idx = parseInt(document.getElementById('sectionSelect').value, 10) || 0;
+      const sec = songData.sections[idx];
+      if (!sec) return;
+
+      const texts = sec.lines
+        .map(l => getLineTextForLang(l, canvasLang))
+        .filter(Boolean);
+
+      document.getElementById('subtitleEditBox').value = texts.join('\n');
+      renderHeroCanvas();
+    }
+
+    async function ensureLanguageTranslated(langCode) {
+      // 모든 구간에 해당 언어 번역이 이미 채워져 있는지 확인
+      let missingCount = 0;
+      songData.sections.forEach(sec => {
+        sec.lines.forEach(line => {
+          if (!line.translations) line.translations = {};
+          if (langCode === 'ko' && !line.translations.ko && line.ko) {
+            line.translations.ko = line.ko;
+          }
+          if (langCode === 'my' && !line.translations.my && line.my) {
+            line.translations.my = line.my;
+          }
+          if (!line.translations[langCode]) {
+            missingCount++;
+          }
+        });
+      });
+
+      if (missingCount === 0) return;
+
+      const apiKey = getActiveApiKey();
+      if (!apiKey) {
+        // API 키가 없을 경우 한국어/미얀마어 원문으로 안전 폴백
+        songData.sections.forEach(sec => {
+          sec.lines.forEach(line => {
+            if (!line.translations[langCode]) {
+              line.translations[langCode] = line.ko || line.my || '';
+            }
+          });
+        });
+        return;
+      }
+
+      const statusEl = document.getElementById('translatingStatus');
+      if (statusEl) statusEl.classList.remove('hidden');
+
+      try {
+        const linesToTranslate = [];
+        songData.sections.forEach((sec, sIdx) => {
+          sec.lines.forEach((line, lIdx) => {
+            linesToTranslate.push({
+              id: `${sIdx}_${lIdx}`,
+              my: line.my,
+              ko: line.ko
+            });
+          });
+        });
+
+        const targetLangName = LANG_CONFIG[langCode]?.englishName || langCode;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{
+                text: `You are a poetic song lyric translator. Translate the given song lines into natural, emotionally resonant ${targetLangName} suitable for music video subtitles. Return a JSON array matching each "id" with its "translated" text.`
+              }]
+            },
+            contents: [{ parts: [{ text: JSON.stringify(linesToTranslate) }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    id: { type: 'STRING' },
+                    translated: { type: 'STRING' }
+                  },
+                  required: ['id', 'translated']
+                }
+              }
+            }
+          })
+        });
+
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (rawText) {
+          const translatedList = JSON.parse(rawText);
+          const map = {};
+          translatedList.forEach(item => { map[item.id] = item.translated; });
+          songData.sections.forEach((sec, sIdx) => {
+            sec.lines.forEach((line, lIdx) => {
+              const key = `${sIdx}_${lIdx}`;
+              if (map[key]) {
+                if (!line.translations) line.translations = {};
+                line.translations[langCode] = map[key];
+              }
+            });
+          });
+        }
+      } catch (err) {
+        console.error('Auto translation error:', err);
+        showToast('일부 라인 번역 중 오류가 발생해 기본 자막으로 표시합니다.', '⚠️');
+      } finally {
+        if (statusEl) statusEl.classList.add('hidden');
+      }
+    }
+
+    async function selectCanvasLang(langCode) {
+      canvasLang = langCode;
+      document.getElementById('canvasLangBadge').textContent = `현재 자막: ${LANG_CONFIG[langCode].label}`;
+
+      document.querySelectorAll('.canvas-lang-btn').forEach(btn => {
+        if (btn.dataset.lang === langCode) {
+          btn.className = 'canvas-lang-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow transition cursor-pointer';
+        } else {
+          btn.className = 'canvas-lang-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition cursor-pointer';
+        }
+      });
+
+      await ensureLanguageTranslated(langCode);
+      syncAllUI();
+      showToast(`${LANG_CONFIG[langCode].label} 자막으로 자동 번역 · 전환되었습니다!`);
+    }
+
+    function selectBuiltinScene(sceneKey) {
+      builtinSceneType = sceneKey;
+      customBgImageObj = null;
+
+      document.querySelectorAll('.scene-preset-btn').forEach(btn => {
+        btn.classList.remove('border-amber-500', 'text-amber-200');
+        btn.classList.add('border-slate-700', 'text-slate-300');
+      });
+      event.currentTarget.classList.remove('border-slate-700', 'text-slate-300');
+      event.currentTarget.classList.add('border-amber-500', 'text-amber-200');
+
+      renderHeroCanvas();
+    }
+
+    function uploadCustomBg(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          customBgImageObj = img;
+          renderHeroCanvas();
+          showToast('내 16:9 배경 이미지가 캔버스에 적용되었습니다!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawProceduralBackground(ctx, W, H, type) {
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      if (type === 'golden_river') {
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(0.5, '#9a3412');
+        grad.addColorStop(1, '#f59e0b');
+      } else if (type === 'lantern_veranda') {
+        grad.addColorStop(0, '#18181b');
+        grad.addColorStop(0.55, '#451a03');
+        grad.addColorStop(1, '#b45309');
+      } else {
+        // rainy_village
+        grad.addColorStop(0, '#090d16');
+        grad.addColorStop(0.55, '#1e1b4b');
+        grad.addColorStop(1, '#312e81');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 감성 빛망울(보케) 및 시네마틱 조명 레이어
+      ctx.save();
+      for (let i = 0; i < 24; i++) {
+        const x = (i * 173 + 90) % W;
+        const y = (i * 119 + 70) % (H * 0.72);
+        const r = 22 + (i % 5) * 26;
+        const bokeh = ctx.createRadialGradient(x, y, 2, x, y, r);
+        const color = type === 'rainy_village' ? 'rgba(96, 165, 250, 0.14)' : 'rgba(251, 191, 36, 0.18)';
+        bokeh.addColorStop(0, color);
+        bokeh.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bokeh;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 비 오는 밤 마을일 경우 은은한 빗줄기 렌더링
+      if (type === 'rainy_village') {
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.12)';
+        ctx.lineWidth = 2;
+        for (let r = 0; r < 90; r++) {
+          const rx = (r * 97) % W;
+          const ry = (r * 67) % H;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 14, ry + 55);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function renderHeroCanvas() {
+      const canvas = document.getElementById('heroCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = 1920;
+      const H = 1080;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. 배경 그리기 (업로드 이미지 우선, 없으면 내장 시네마틱 배경)
+      if (customBgImageObj) {
+        const img = customBgImageObj;
+        const imgRatio = img.width / img.height;
+        const canvasRatio = W / H;
+        let dw, dh, ox, oy;
+        if (imgRatio > canvasRatio) {
+          dh = H;
+          dw = H * imgRatio;
+          ox = (W - dw) / 2;
+          oy = 0;
+        } else {
+          dw = W;
+          dh = W / imgRatio;
+          ox = 0;
+          oy = (H - dh) / 2;
+        }
+        ctx.drawImage(img, ox, oy, dw, dh);
+      } else {
+        drawProceduralBackground(ctx, W, H, builtinSceneType);
+      }
+
+      // 2. 하단 자막 렌더링
+      const showSub = document.getElementById('showSubToggle').checked;
+      if (!showSub) return;
+
+      const rawSubText = document.getElementById('subtitleEditBox').value;
+      const lines = rawSubText.split('\n').map(s => s.trim()).filter(Boolean);
+      if (lines.length === 0) return;
+
+      // 하단 가독성 보호 시네마틱 그라데이션
+      const vignette = ctx.createLinearGradient(0, H * 0.50, 0, H);
+      vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vignette.addColorStop(0.5, 'rgba(0, 0, 0, 0.55)');
+      vignette.addColorStop(1, 'rgba(0, 0, 0, 0.88)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, H * 0.50, W, H * 0.50);
+
+      const fontSize = parseInt(document.getElementById('fontSizeSlider').value, 10) || 48;
+      const lineHeight = fontSize * 1.48;
+      const fontFamily = LANG_CONFIG[canvasLang]?.font || 'sans-serif';
+
+      ctx.font = `600 ${fontSize}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const totalHeight = lines.length * lineHeight;
+      const startY = H - 80 - totalHeight + lineHeight / 2;
+
+      lines.forEach((line, idx) => {
+        const y = startY + idx * lineHeight;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 4;
+
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = 'rgba(9, 13, 22, 0.92)';
+        ctx.strokeText(line, W / 2, y);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(line, W / 2, y);
+        ctx.restore();
+      });
+    }
+
+    function downloadHeroCanvas() {
+      const canvas = document.getElementById('heroCanvas');
+      if (!canvas) return;
+      const secIdx = parseInt(document.getElementById('sectionSelect').value, 10) || 0;
+      const sec = songData.sections[secIdx];
+      const cleanTag = (sec?.tag || 'Scene').replace(/[\[\]]/g, '');
+      const link = document.createElement('a');
+      link.download = `${songData.titleKo.replace(/\s+/g, '_')}_${cleanTag}_${canvasLang}_1920x1080.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(`${cleanTag} (${LANG_CONFIG[canvasLang].label}) 1920×1080 고화질 PNG가 저장되었습니다!`);
+    }
+  </script>
+</body>
+</html>
